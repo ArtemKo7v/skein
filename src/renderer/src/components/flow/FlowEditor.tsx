@@ -28,6 +28,7 @@ import {
   AlignVerticalSpaceAround,
   ArrowDownToLine,
   ArrowUpToLine,
+  Plus,
   type LucideIcon,
   Activity, AlertTriangle, CircleUserRound, ClipboardPaste, Copy, CopyPlus, Frame as FrameIcon, Grid3x3, Maximize, MessageSquare, Network, Play, Repeat, Scissors, Trash2 } from 'lucide-react'
 import { openThreadCounts } from '@shared/comments'
@@ -37,9 +38,10 @@ import { analyzeFlow, type FlowAnalysis } from '@shared/flowAnalysis'
 import { framesOf, nodesInFrame } from '@shared/frames'
 import { nodeTakes } from '@shared/time'
 import { choiceNumbers, startNodes } from '@shared/flowOrder'
-import { canConnect, dataRef, dataString, NODE_TYPES, type NodeType } from '@shared/nodes'
+import { branchHandles, canConnect, dataRef, dataString, isExclusiveHandle, NODE_TYPES, type NodeType } from '@shared/nodes'
 import type { Flow, Position, Project } from '@shared/schema'
 import type { IssueMap } from '@shared/validate'
+import { isCompact, useCompact } from '../../hooks/useCompact'
 import { useIssues } from '../../hooks/useIssues'
 import { cx } from '../../lib/cx'
 import { addFrame, addNode, autoLayout, connect, deleteElements, duplicateNodes, moveNodes, pasteNodes, placeFrame, reconnect } from '../../store/flowOps'
@@ -50,6 +52,7 @@ import { endingNumbers } from '@shared/script'
 import { toast } from '../../lib/toast'
 import { useUi, useViewLanguage } from '../../store/ui'
 import { choiceLineIdOf, lineIdOf } from '@shared/lineIds'
+import { firstView, TOOLBAR_ROOM } from '../../lib/firstView'
 import { shownIn } from '../../lib/shownIn'
 import { quickEntryKey, setMeasuredSizes } from '../../lib/quickKeys'
 import { usePrefs } from '../../store/prefs'
@@ -60,6 +63,7 @@ import { MenuItem, Popover } from '../ui/Popover'
 import { IconButton } from '../ui/IconButton'
 import { COLORS, FlowContext, NODE_DRAG_MIME, NODE_META } from './flowMeta'
 import { ConnectionLine, edgeColor, NarrativeEdge, type NarrativeRFEdge } from './NarrativeEdge'
+import { SelectionBar } from './SelectionBar'
 import { FrameNode, type FrameRFNode } from './FrameNode'
 import { NarrativeNode, type NarrativeRFNode } from './NarrativeNode'
 
@@ -212,6 +216,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
   const select = useProjectStore((s) => s.select)
   const focusRequest = useProjectStore((s) => s.focusRequest)
   const { animateEdges, snapToGrid, portraitsOnNodes, set: setPrefs } = usePrefs()
+  const compact = useCompact()
   const issues = useIssues()
   const analysis = analyzeFlow(flow)
   const rf = useReactFlow<CanvasNode, NarrativeRFEdge>()
@@ -291,11 +296,12 @@ export function FlowEditor({ flow }: { flow: Flow }) {
     if (!target) return
     setNodes((nds) => nds.map((n) => ({ ...n, selected: n.id === target.id })))
     const t = setTimeout(() => {
+      userMoved.current = true // stay here: no refitting over it
       const measured = rf.getNode(target.id)?.measured
       const zoom = Math.max(rf.getZoom(), 0.9)
       // With the Play panel open, centre in the part of the canvas it doesn't cover.
       const play = usePlay.getState()
-      const shift = play.open && play.flowId === flow.id ? PLAY_PANEL_WIDTH / 2 / zoom : 0
+      const shift = !compact && play.open && play.flowId === flow.id ? PLAY_PANEL_WIDTH / 2 / zoom : 0
       void rf.setCenter(target.position.x + (measured?.width ?? 260) / 2 + shift, target.position.y + (measured?.height ?? 100) / 2, {
         zoom,
         duration: 450
@@ -328,6 +334,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
     if (!quickAdd) return
     const id = addNode(flow.id, type, quickAdd.position, quickAdd.from)
     if (id && quickAdd.to) connect(flow.id, { source: id, sourceHandle: null, target: quickAdd.to, targetHandle: 'in' })
+    if (id && compact) useUi.getState().revealNode(id) // it may have landed off a small screen
     setQuickAdd(null)
   }
 
@@ -367,16 +374,36 @@ export function FlowEditor({ flow }: { flow: Flow }) {
   // before the panels around the canvas have their final size (which left a flow at 15% zoom,
   // tucked into a corner), so refit whenever the canvas resizes, as long as nobody has moved it.
   const userMoved = useRef(false)
+  const openAtStart = (el: HTMLElement) => {
+    const all = rf.getNodes()
+    if (!all.length) return
+    const first = startNodes(flow)[0]
+    const start = first && rf.getNode(first.id)
+    void rf.setViewport(
+      firstView(
+        rf.getNodesBounds(all),
+        start ? { ...start.position, width: start.measured?.width ?? 260, height: start.measured?.height ?? 100 } : null,
+        { width: el.clientWidth, height: el.clientHeight },
+        TOOLBAR_ROOM + (useUi.getState().tryList ? 44 : 0) // a demo's list sits under the toolbar
+      )
+    )
+  }
   useEffect(() => {
     userMoved.current = false
     const el = wrapper.current
     if (!el || typeof ResizeObserver === 'undefined') return
     let timer: ReturnType<typeof setTimeout> | undefined
+    let width = 0
     const observer = new ResizeObserver(() => {
       if (userMoved.current) return
+      // A phone's keyboard and address bar change the height all the time: only a new width counts there.
+      if (compact && el.clientWidth === width) return
+      width = el.clientWidth
       clearTimeout(timer)
       timer = setTimeout(() => {
-        if (!userMoved.current) void rf.fitView({ padding: 0.3, maxZoom: 1 })
+        if (userMoved.current) return
+        if (compact) openAtStart(el)
+        else void rf.fitView({ padding: 0.3, maxZoom: 1 })
       }, 80)
     })
     observer.observe(el)
@@ -384,7 +411,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
       clearTimeout(timer)
       observer.disconnect()
     }
-  }, [flow.id, rf])
+  }, [flow.id, rf, compact])
 
   const runAutoLayout = () => {
     const sizes = Object.fromEntries(
@@ -649,6 +676,37 @@ export function FlowEditor({ flow }: { flow: Flow }) {
   const ctx = useMemo(() => ({ flow, animate: animateEdges }), [flow, animateEdges])
   const empty = nodes.length === 0
 
+  // --- Touch ------------------------------------------------------------------
+
+  // Nodes fill most of a phone's screen, so a swipe nearly always begins on one. Only a
+  // selected node moves when dragged; anywhere else, the swipe pans.
+  const shownNodes = useMemo(() => (compact ? nodes.map((n) => ({ ...n, draggable: Boolean(n.selected) }) as CanvasNode) : nodes), [compact, nodes])
+  const pickedNodes = compact ? nodes.filter((n) => n.selected) : []
+  const pickedEdges = compact ? edges.filter((e) => e.selected) : []
+  const pickedCount = pickedNodes.length + pickedEdges.length
+  const single = pickedCount === 1 && pickedNodes.length === 1 && !isFrame(pickedNodes[0]) ? flow.nodes[pickedNodes[0].id] : undefined
+  /** The output "Add next" carries on from: a condition's first open branch, otherwise the usual one. */
+  const nextHandle = single
+    ? (branchHandles(single.type).find((h) => !isExclusiveHandle(single.type, h) || !Object.values(flow.edges).some((e) => e.source === single.id && e.sourceHandle === h)) ?? null)
+    : null
+  const addNext = (at: DOMRect) => {
+    if (!single || !nextHandle) return
+    const size = rf.getNode(single.id)?.measured
+    const siblings = Object.values(flow.edges).filter((e) => e.source === single.id).length
+    setQuickAdd({
+      anchor: at,
+      position: { x: single.position.x + siblings * 280, y: single.position.y + (size?.height ?? 100) + 60 },
+      from: { source: single.id, sourceHandle: nextHandle }
+    })
+  }
+  const pickedTitle = single
+    ? describeNode(project, single)
+    : pickedCount > 1
+      ? `${pickedCount} selected`
+      : pickedEdges.length
+        ? pickedEdges[0].data?.choiceText || 'Connection'
+        : 'Frame'
+
   return (
     <FlowContext.Provider value={ctx}>
       <div
@@ -673,7 +731,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
         }}
       >
         <ReactFlow<CanvasNode, NarrativeRFEdge>
-          nodes={nodes}
+          nodes={shownNodes}
           edges={edges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
@@ -718,7 +776,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
           }}
           zoomOnDoubleClick={false}
           colorMode="dark"
-          fitView
+          fitView={!compact}
           fitViewOptions={{ padding: 0.3, maxZoom: 1 }}
           onMoveStart={(event) => {
             if (event) userMoved.current = true // a real pan or zoom, not a programmatic fit
@@ -727,8 +785,8 @@ export function FlowEditor({ flow }: { flow: Flow }) {
           maxZoom={2}
         >
           <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgb(255 255 255 / 0.08)" />
-          <Controls showInteractive={false} position="bottom-left" />
-          <MiniMap
+          {!compact && <Controls showInteractive={false} position="bottom-left" />}
+          {!compact && <MiniMap
             pannable
             zoomable
             position="bottom-right"
@@ -741,14 +799,14 @@ export function FlowEditor({ flow }: { flow: Flow }) {
             maskColor="rgba(10, 11, 15, 0.65)"
             bgColor="#0f1117"
             style={{ width: 160, height: 110 }}
-          />
+          />}
 
-          <Panel position="top-left">
-            <Palette onAdd={addAtCenter} onFrame={addFrameHere} />
+          <Panel position="top-left" className="compact:!mt-[62px]">
+            {!compact && <Palette onAdd={addAtCenter} onFrame={addFrameHere} />}
             <TryList />
           </Panel>
 
-          <Panel position="top-right">
+          <Panel position="top-right" className="compact:!m-2">
             <div className="flex items-center gap-1.5">
               <AnimatePresence initial={false}>
                 {problemNodes.length > 0 && (
@@ -782,7 +840,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
                   />
                 )}
               </AnimatePresence>
-              <button
+              {!compact && <button
                 type="button"
                 onClick={() => (playing ? usePlay.getState().close() : usePlay.getState().openFor(flow.id, 'play'))}
                 disabled={empty}
@@ -793,7 +851,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
                 )}
               >
                 <Play size={13} fill={playing ? 'currentColor' : 'none'} /> {playing ? 'Playing' : 'Play'}
-              </button>
+              </button>}
               <div className="flex items-center rounded-lg border border-line bg-panel/90 p-0.5 shadow-pop backdrop-blur">
                 <ToolButton icon={<Network size={15} />} label="Auto-layout (undoable)" onClick={runAutoLayout} disabled={empty} />
                 <ToolButton
@@ -822,7 +880,43 @@ export function FlowEditor({ flow }: { flow: Flow }) {
         </ReactFlow>
         {/* Not inside AnimatePresence: the panel has no exit animation, and AnimatePresence could hold on to it
             after closing (opened from the status bar, then any tab switch), leaving it stuck on screen. */}
-        {playing && <PlayPanel key="play" project={project} flowId={flow.id} />}
+        {playing && !compact && <PlayPanel key="play" project={project} flowId={flow.id} />}
+
+        {compact && pickedCount === 0 && (
+          <button
+            type="button"
+            aria-label="Add a node"
+            onClick={(e) => {
+              const box = wrapper.current?.getBoundingClientRect()
+              if (!box) return
+              const centre = rf.screenToFlowPosition({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
+              setQuickAdd({ anchor: e.currentTarget.getBoundingClientRect(), position: { x: centre.x - DROP_OFFSET.x, y: centre.y - 40 } })
+            }}
+            className="absolute bottom-4 right-4 z-10 grid h-14 w-14 place-items-center rounded-2xl bg-accent text-bg shadow-pop active:scale-95"
+          >
+            <Plus size={24} />
+          </button>
+        )}
+        {pickedCount > 0 && (
+          <SelectionBar
+            title={pickedTitle}
+            onEdit={single || pickedEdges.length === 1 ? () => useUi.getState().setPane('details') : undefined}
+            onAddNext={nextHandle ? addNext : undefined}
+            onMore={
+              pickedNodes.some((n) => !isFrame(n))
+                ? (at) => setNodeMenu({ anchor: at, at: { x: pickedNodes[0].position.x + 40, y: pickedNodes[0].position.y + 40 } })
+                : undefined
+            }
+            onDelete={() =>
+              deleteElements(
+                flow.id,
+                pickedNodes.filter((n) => !isFrame(n)).map((n) => n.id),
+                pickedEdges.map((e) => e.id),
+                pickedNodes.filter(isFrame).map((n) => n.id)
+              )
+            }
+          />
+        )}
 
         {empty && (
           <motion.div
@@ -833,7 +927,7 @@ export function FlowEditor({ flow }: { flow: Flow }) {
             <div className="rounded-xl border border-dashed border-line bg-panel/60 px-6 py-5 text-center backdrop-blur-sm">
               <p className="text-sm font-medium text-muted">This flow is empty</p>
               <p className="mt-1 max-w-[300px] text-xs text-faint">
-                Drag a node from the palette, or double-click (or right-click) the canvas. The first node you add becomes the start.
+                {compact ? 'Tap + to add a node.' : 'Drag a node from the palette, or double-click (or right-click) the canvas.'} The first node you add becomes the start.
               </p>
             </div>
           </motion.div>
@@ -866,6 +960,17 @@ export function FlowEditor({ flow }: { flow: Flow }) {
             <MenuItem key={type} icon={<Icon size={14} />} color={meta.color} label={meta.label} hint={meta.hint} onClick={() => createFromQuickAdd(type)} />
           )
         })}
+        {compact && quickAdd && !quickAdd.from && !quickAdd.to && (
+          <MenuItem
+            icon={<FrameIcon size={14} />}
+            label="Frame"
+            hint="group nodes under a label"
+            onClick={() => {
+              setQuickAdd(null)
+              addFrameHere()
+            }}
+          />
+        )}
       </Popover>
       <Popover anchor={nodeMenu?.anchor ?? null} onClose={() => setNodeMenu(null)} width={200}>
         {(() => {
@@ -924,11 +1029,11 @@ export function FlowEditor({ flow }: { flow: Flow }) {
 function TryList() {
   const list = useUi((s) => s.tryList)
   const [done, setDone] = useState<ReadonlySet<number>>(new Set())
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(!isCompact()) // on a phone it would hide the canvas
   useEffect(() => setDone(new Set()), [list])
   if (!list) return null
   return (
-    <div className="mt-2 w-[230px] rounded-lg border border-accent/30 bg-panel/95 shadow-pop backdrop-blur">
+    <div className="mt-2 w-[230px] rounded-lg compact:mt-0 compact:max-w-[calc(100vw-32px)] border border-accent/30 bg-panel/95 shadow-pop backdrop-blur">
       <div className="flex items-center gap-1 px-2.5 py-1.5">
         <button type="button" onClick={() => setOpen(!open)} className="flex-1 text-left text-2xs font-semibold uppercase tracking-wider text-accent">
           Things to try {done.size > 0 && <span className="text-faint">· {done.size}/{list.items.length}</span>}
@@ -1032,7 +1137,7 @@ function ToolButton({
       aria-pressed={active}
       title={label}
       className={cx(
-        'grid h-7 w-7 place-items-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-35',
+        'grid h-7 w-7 place-items-center rounded-md transition-colors compact:h-9 compact:w-9 disabled:pointer-events-none disabled:opacity-35',
         active ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-raised hover:text-fg'
       )}
     >
@@ -1063,14 +1168,18 @@ function IssueChip({
       exit={{ opacity: 0, scale: 0.85 }}
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
+      aria-label={label}
       title={title}
       className={cx(
-        'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium shadow-pop backdrop-blur',
+        'flex h-8 compact:h-10 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium shadow-pop backdrop-blur',
         tone === 'warn' ? 'border-warn/40 bg-warn/10 text-warn' : tone === 'accent' ? 'border-accent/40 bg-accent/10 text-accent' : 'border-loop/40 bg-loop/10 text-loop'
       )}
     >
       {icon}
-      {label}
+      <span className="compact:hidden">{label}</span>
+      <span aria-hidden className="hidden tabular-nums compact:inline">
+        {parseInt(label, 10)}
+      </span>
     </motion.button>
   )
 }

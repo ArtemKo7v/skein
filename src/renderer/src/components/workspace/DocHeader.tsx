@@ -19,7 +19,7 @@ export function DocHeader({
   actions?: ReactNode
 }) {
   return (
-    <div className="flex items-start gap-4">
+    <div className="flex items-start gap-4 compact:flex-wrap compact:gap-3">
       <motion.div
         key={color}
         initial={{ scale: 0.9, opacity: 0.6 }}
@@ -29,8 +29,8 @@ export function DocHeader({
       >
         <Icon size={22} strokeWidth={1.7} />
       </motion.div>
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate text-lg font-semibold tracking-tight text-fg">{title}</h1>
+      <div className="min-w-0 flex-1 compact:basis-[calc(100%-4rem)]">
+        <h1 className="truncate compact:whitespace-normal text-lg font-semibold tracking-tight text-fg">{title}</h1>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           {technicalName && <code className="rounded bg-raised px-1.5 py-0.5 font-mono text-2xs text-muted">{technicalName}</code>}
           {meta}

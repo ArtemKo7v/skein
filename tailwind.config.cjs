@@ -1,3 +1,5 @@
+const plugin = require('tailwindcss/plugin')
+
 /** @type {import('tailwindcss').Config} */
 const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`
 
@@ -33,5 +35,12 @@ module.exports = {
       }
     }
   },
-  plugins: []
+  plugins: [
+    plugin(({ addVariant }) => {
+      // Phones: one pane at a time. Keep in step with COMPACT_QUERY in src/renderer/src/hooks/useCompact.ts.
+      addVariant('compact', ['@media (max-width: 767px)', '@media (max-height: 499px) and (pointer: coarse)'])
+      // No hover to reveal things with (phones and tablets).
+      addVariant('touch', '@media (hover: none)')
+    })
+  ]
 }

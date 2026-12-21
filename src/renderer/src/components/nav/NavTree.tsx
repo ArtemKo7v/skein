@@ -196,7 +196,7 @@ export function NavTree() {
           type="button"
           onClick={() => select({ kind: 'project' })}
           className={cx(
-            'mx-1.5 mb-1 mt-0.5 flex h-7 items-center gap-2 rounded-md px-2 text-left transition-colors',
+            'mx-1.5 mb-1 mt-0.5 flex h-7 compact:h-11 items-center gap-2 rounded-md px-2 text-left transition-colors',
             selection?.kind === 'project' ? 'bg-accent/15 text-fg' : 'text-muted hover:bg-raised hover:text-fg'
           )}
         >
@@ -228,7 +228,7 @@ function Section({ def, nodes }: { def: SectionDef; nodes: TreeNode[] }) {
 
   return (
     <div className="mt-1" role="treeitem" aria-expanded={open}>
-      <div className="group flex h-7 items-center gap-1 rounded-md pl-1 pr-1 hover:bg-raised/60">
+      <div className="group flex h-7 compact:h-11 items-center gap-1 rounded-md pl-1 pr-1 hover:bg-raised/60">
         <button
           type="button"
           onClick={() => toggle(key)}
@@ -239,7 +239,7 @@ function Section({ def, nodes }: { def: SectionDef; nodes: TreeNode[] }) {
           <span className="truncate">{def.label}</span>
           {nodes.length > 0 && <span className="ml-1 text-2xs font-normal text-faint">{countLeaves(nodes)}</span>}
         </button>
-        <div className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+        <div className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100">
           <IconButton
             size="sm"
             icon={FolderPlus}
@@ -308,7 +308,7 @@ function Row({ node, depth, section }: { node: TreeNode; depth: number; section:
         }}
         onDoubleClick={() => kind && setRenaming(node.id)}
         className={cx(
-          'group relative flex h-7 cursor-default items-center gap-1.5 rounded-md pr-1 transition-colors',
+          'group relative flex h-7 compact:h-11 cursor-default items-center gap-1.5 rounded-md pr-1 transition-colors',
           isSelected ? 'bg-accent/15 text-fg' : 'text-muted hover:bg-raised hover:text-fg'
         )}
         style={{ paddingLeft: depth * 12 + 4 }}
@@ -351,7 +351,7 @@ function Row({ node, depth, section }: { node: TreeNode; depth: number; section:
 
         {!isRenaming && kind && (
           <div
-            className="hidden group-focus-within:flex group-hover:flex"
+            className={cx('hidden group-focus-within:flex group-hover:flex', isSelected && 'touch:flex')}
             onClick={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
           >
@@ -439,7 +439,7 @@ function StateSection() {
 
   return (
     <div className="mt-1" role="treeitem" aria-expanded={open}>
-      <div className="group flex h-7 items-center gap-1 rounded-md pl-1 pr-1 hover:bg-raised/60">
+      <div className="group flex h-7 compact:h-11 items-center gap-1 rounded-md pl-1 pr-1 hover:bg-raised/60">
         <button
           type="button"
           onClick={() => toggle('section:state')}
@@ -461,7 +461,7 @@ function StateSection() {
               key={doc}
               onClick={() => select({ kind: 'state', id: doc })}
               className={cx(
-                'relative flex h-7 cursor-default items-center gap-1.5 rounded-md pr-1.5 transition-colors',
+                'relative flex h-7 compact:h-11 cursor-default items-center gap-1.5 rounded-md pr-1.5 transition-colors',
                 isSelected ? 'bg-accent/15 text-fg' : 'text-muted hover:bg-raised hover:text-fg'
               )}
               style={{ paddingLeft: 16 + 4 }}
@@ -575,14 +575,14 @@ function TagsSection() {
 
   return (
     <div className="mt-1" role="treeitem" aria-expanded={open}>
-      <div className="group flex h-7 items-center gap-1 rounded-md pl-1 pr-1 hover:bg-raised/60">
+      <div className="group flex h-7 compact:h-11 items-center gap-1 rounded-md pl-1 pr-1 hover:bg-raised/60">
         <button type="button" onClick={() => toggle('section:tags')} className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-semibold text-muted">
           <Chevron open={open} />
           <TagIcon size={14} strokeWidth={1.8} className="shrink-0" />
           <span className="truncate">Tags</span>
           {tags.length > 0 && <span className="ml-1 text-2xs font-normal text-faint">{tags.length}</span>}
         </button>
-        <div className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+        <div className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100">
           <IconButton
             size="sm"
             icon={Plus}
@@ -618,7 +618,7 @@ function TagsSection() {
                 key={t.id}
                 onClick={() => openTag(t.id)}
                 className={cx(
-                  'group/tag relative flex h-7 cursor-default items-center gap-1.5 rounded-md pr-1 transition-colors',
+                  'group/tag relative flex h-7 compact:h-11 cursor-default items-center gap-1.5 rounded-md pr-1 transition-colors',
                   onPage ? 'text-fg' : 'text-muted',
                   'hover:bg-raised hover:text-fg'
                 )}
@@ -636,7 +636,7 @@ function TagsSection() {
                   }}
                   title={filtering ? 'Show every entity again' : `Show only entities tagged ${t.name}`}
                   aria-label={filtering ? 'Clear the tag filter' : `Filter entities by ${t.name}`}
-                  className={cx('grid h-5 w-5 place-items-center rounded hover:bg-line/70', filtering ? 'text-accent' : 'text-faint opacity-0 group-hover/tag:opacity-100')}
+                  className={cx('grid h-5 w-5 place-items-center rounded hover:bg-line/70', filtering ? 'text-accent' : 'text-faint opacity-0 group-hover/tag:opacity-100 touch:opacity-100')}
                 >
                   <Filter size={11} />
                 </button>
@@ -663,7 +663,7 @@ function LanguagesRow() {
         type="button"
         onClick={() => select({ kind: 'state', id: 'languages' })}
         className={cx(
-          'flex h-7 w-full items-center gap-1.5 rounded-md pl-1 pr-1.5 text-left text-xs font-semibold transition-colors',
+          'flex h-7 compact:h-11 w-full items-center gap-1.5 rounded-md pl-1 pr-1.5 text-left text-xs font-semibold transition-colors',
           isSelected ? 'bg-accent/15 text-fg' : 'text-muted hover:bg-raised/60 hover:text-fg'
         )}
       >

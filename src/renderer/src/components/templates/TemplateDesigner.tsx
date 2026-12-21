@@ -40,7 +40,7 @@ export function TemplateDesigner({ template }: { template: Template }) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl px-6 pb-16 pt-6">
+      <div className="mx-auto max-w-3xl px-6 compact:px-4 pb-16 pt-6">
         <DocHeader
           icon={templateIcon(template.icon)}
           color={template.color}

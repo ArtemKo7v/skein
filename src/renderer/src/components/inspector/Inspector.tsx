@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Download, MousePointer2 } from 'lucide-react'
+import { ChevronLeft, Download, MousePointer2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { TEMPLATE_COLORS } from '@shared/factory'
 import { findEntityReferences, instancesOf } from '@shared/mutations'
@@ -9,6 +9,7 @@ import { downloadText } from '../../lib/playLog'
 import { Avatar } from '../ui/Avatar'
 import { VoicePicker } from '../ui/VoicePicker'
 import { SCHEMA_VERSION, type Project } from '@shared/schema'
+import { useCompact } from '../../hooks/useCompact'
 import { useIssuesFor } from '../../hooks/useIssues'
 import { cx } from '../../lib/cx'
 import { TEMPLATE_ICONS, templateIcon } from '../../lib/meta'
@@ -19,6 +20,7 @@ import { timeEnabled } from '@shared/time'
 import { cleanLinePrefix, defaultLinePrefix, hasLineId, lineIdOf, linePrefixOf } from '@shared/lineIds'
 import { stateUsage } from '@shared/expr/usage'
 import { useProjectStore, type Selection, type StateDocId } from '../../store/projectStore'
+import { useUi } from '../../store/ui'
 import { STATE_DOCS } from '../state/StateDocs'
 import { FieldLabel, IssueList, NumberInput, TextArea, TextInput, Toggle } from '../ui/fields'
 import { EdgeInspector, NodeInspector } from './NodeInspector'
@@ -26,13 +28,26 @@ import { ReadOnly } from '../ui/ReadOnly'
 import { Languages } from './Languages'
 
 export function Inspector() {
+  const compact = useCompact()
+  const onFlow = useProjectStore((s) => s.activeDoc?.kind === 'flow')
   const selection = useProjectStore((s) => s.selection)
   const key = selection ? (selection.kind === 'project' ? 'project' : `${selection.kind}:${selection.id}`) : 'none'
 
   return (
     <div className="flex h-full flex-col bg-panel">
-      <div className="flex h-9 shrink-0 items-center justify-between px-3">
-        <span className="text-2xs font-semibold uppercase tracking-wider text-faint">Inspector</span>
+      <div className="flex h-9 shrink-0 items-center justify-between px-3 compact:h-12 compact:border-b compact:border-line compact:px-4">
+        {compact ? (
+          <button
+            type="button"
+            onClick={() => useUi.getState().setPane('doc')}
+            className="-ml-2 flex h-10 items-center gap-1 rounded-md pl-1 pr-3 text-sm font-medium text-accent active:bg-raised"
+          >
+            <ChevronLeft size={20} />
+            {onFlow ? 'Back to flow' : 'Back to page'}
+          </button>
+        ) : (
+          <span className="text-2xs font-semibold uppercase tracking-wider text-faint">Inspector</span>
+        )}
         {selection && <span className="text-2xs text-faint">{KIND_LABEL[selection.kind]}</span>}
       </div>
       <div className="relative flex-1 overflow-y-auto">
@@ -43,7 +58,7 @@ export function Inspector() {
           initial={{ opacity: 0, x: 8 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.14 }}
-          className="px-3 pb-6"
+          className="mx-auto px-3 pb-6 compact:pt-3 compact:max-w-xl compact:px-4"
         >
           <InspectorBody selection={selection} />
         </motion.div>

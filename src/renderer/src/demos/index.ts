@@ -24,9 +24,9 @@ export const DEMOS: readonly Demo[] = [
     level: 'Simple',
     blurb: 'Spend 5 coins at a café. Ask for what you can’t afford and Pip says so; the menu loops until you leave.',
     tryThis: [
-      'Press Play (top right) and order a flat white. Watch Coins drop at the top of the panel.',
+      'Press Play and order a flat white. Watch Coins drop at the top of the panel.',
       'Now ask for a hot chocolate you can’t afford: Pip tells you the price and what you’ve got.',
-      'Step back with Backspace, and pick something else.',
+      'Step back (the curved arrow, or Backspace), and pick something else.',
       'Open the Explore tab and press Explore all paths to see every ending.',
       'In Start state, set Coins to 1 and play again: what changes?',
       'Click the hub “The menu” to see each choice’s text and settings.',

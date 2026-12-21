@@ -137,7 +137,7 @@ function ExportModal({ project, open, onClose }: { project: Project; open: boole
       footer={
         <>
           <span className="min-w-0 flex-1 truncate text-2xs text-faint" title={lastPath}>
-            {lastPath ? `Last exported to ${lastPath}` : `Shortcut: ${shortcut('E')}`}
+            {lastPath ? `Last exported to ${lastPath}` : <span className="touch:hidden">Shortcut: {shortcut('E')}</span>}
           </span>
           <Button variant="ghost" onClick={onClose}>
             Cancel

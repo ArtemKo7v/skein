@@ -11,6 +11,7 @@ import type { PathExample } from '@shared/play/explore'
 import type { Project, RouteStep } from '@shared/schema'
 import { nodeLabel, playRoute, scenarioStart } from '@shared/play/storyTests'
 import { cx } from '../../lib/cx'
+import { isCompact } from '../../hooks/useCompact'
 import { downloadText, playLog, playLogName } from '../../lib/playLog'
 import { formatValue, PlaySession, type PlayEntry, clockText } from '../../lib/playSession'
 import { usePlay } from '../../store/play'
@@ -61,7 +62,8 @@ export function PlayPanel({ project, flowId }: { project: Project; flowId: strin
 
   const follow = useCallback((s: PlaySession | null) => {
     const id = s?.currentNodeId
-    if (s && id && usePlay.getState().follow) useProjectStore.getState().focusNode(s.flowId, id)
+    // On a phone Play covers the canvas: it catches up when you go back to it.
+    if (s && id && usePlay.getState().follow && !isCompact()) useProjectStore.getState().focusNode(s.flowId, id)
   }, [])
 
   const restart = useCallback(
@@ -155,7 +157,7 @@ export function PlayPanel({ project, flowId }: { project: Project; flowId: strin
       initial={{ opacity: 0, x: 24 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-      className="absolute bottom-3 right-3 top-14 z-20 flex outline-none w-[392px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-xl border border-line bg-panel/95 shadow-pop backdrop-blur"
+      className="absolute bottom-3 right-3 top-14 z-20 flex outline-none w-[392px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-xl border border-line bg-panel/95 shadow-pop backdrop-blur compact:inset-0 compact:w-full compact:max-w-none compact:rounded-none compact:border-0 compact:bg-panel"
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header className="flex items-center gap-1 border-b border-line px-2 py-1.5">
@@ -165,7 +167,7 @@ export function PlayPanel({ project, flowId }: { project: Project; flowId: strin
             type="button"
             onClick={() => setTab(t)}
             className={cx(
-              'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+              'rounded-md px-2.5 py-1 text-xs font-medium transition-colors compact:h-9 compact:whitespace-nowrap compact:px-2.5',
               tab === t ? 'bg-raised text-fg' : 'text-muted hover:text-fg'
             )}
           >
@@ -176,7 +178,7 @@ export function PlayPanel({ project, flowId }: { project: Project; flowId: strin
         <IconButton size="sm" icon={X} label="Close the Play panel" onClick={close} />
       </header>
 
-      <div className="flex-1 overflow-y-auto px-3 py-3">
+      <div className="flex-1 overflow-y-auto px-3 py-3 compact:px-4">
         {tab === 'play' && session && (
           <PlayTab
             project={project}
@@ -361,7 +363,7 @@ function PlayTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 compact:flex-wrap">
         {timeEnabled(project) && (
           <>
             <span className="flex items-center gap-1.5 rounded-md bg-raised px-2 py-1 text-xs tabular-nums text-fg" title="Time in the story">
@@ -428,7 +430,7 @@ function PlayTab({
 
       {/* The current beat */}
       {beat.kind === 'line' && (
-        <div className="flex gap-3 rounded-lg border border-line bg-bg/60 p-3">
+        <div className="flex gap-3 rounded-lg border border-line bg-bg/60 p-3 compact:p-4">
           {speaking && <Avatar portrait={speaking} size={56} className="mt-0.5" />}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1">
@@ -444,7 +446,7 @@ function PlayTab({
                 />
               )}
             </div>
-            <p className={cx('mt-1 whitespace-pre-wrap text-sm leading-relaxed', beat.speaker ? 'text-fg' : 'italic text-muted')}>{beat.text}</p>
+            <p className={cx('mt-1 whitespace-pre-wrap text-sm leading-relaxed compact:text-base', beat.speaker ? 'text-fg' : 'italic text-muted')}>{beat.text}</p>
           </div>
         </div>
       )}
@@ -456,7 +458,7 @@ function PlayTab({
         <div className="flex flex-col gap-1">
           {options.filter((o) => o.available).length === 1 && options.length <= 1 ? (
             <Button variant="primary" icon={Play} onClick={() => act((s) => s.choose(0))}>
-              Continue <span className="ml-1 text-2xs opacity-70">Enter</span>
+              Continue <span className="ml-1 text-2xs opacity-70 touch:hidden">Enter</span>
             </Button>
           ) : options.filter((o) => o.available).length === 0 && beat.kind === 'line' ? (
             <Button variant="primary" icon={Flag} onClick={() => act((s) => s.choose(0))}>
@@ -472,7 +474,7 @@ function PlayTab({
                     key={o.nodeId}
                     type="button"
                     onClick={() => act((s) => s.choose(o.index!))}
-                    className="group flex items-start gap-2 rounded-md border border-line bg-bg px-2.5 py-1.5 text-left text-xs text-fg transition-colors hover:border-accent/60 hover:bg-raised"
+                    className="group flex items-start gap-2 rounded-md border border-line bg-bg px-2.5 py-1.5 text-left text-xs text-fg transition-colors compact:px-3.5 compact:py-3 compact:text-sm hover:border-accent/60 hover:bg-raised"
                   >
                     <span className="mt-px grid h-4 w-4 shrink-0 place-items-center rounded bg-raised text-[10px] font-semibold tabular-nums text-muted group-hover:text-accent">{key}</span>
                     <span className="min-w-0 flex-1">{o.text}</span>
@@ -483,7 +485,7 @@ function PlayTab({
                     ) : null}
                   </button>
                 ) : (
-                  <div key={o.nodeId} className="flex items-start gap-2 rounded-md border border-dashed border-line px-2.5 py-1.5 text-xs text-faint" title="Not offered right now">
+                  <div key={o.nodeId} className="flex items-start gap-2 rounded-md border border-dashed border-line px-2.5 py-1.5 text-xs text-faint compact:px-3.5 compact:py-3 compact:text-sm" title="Not offered right now">
                     <Lock size={11} className="mt-0.5 shrink-0" />
                     <span className="min-w-0 flex-1">
                       {o.text}

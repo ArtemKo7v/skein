@@ -41,7 +41,7 @@ export function Modal({
       {open && (
         <motion.div
           key="modal"
-          className="fixed inset-0 z-40 grid place-items-center bg-black/55 p-6 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 grid place-items-center bg-black/55 p-6 backdrop-blur-[2px] compact:grid-cols-[minmax(0,1fr)] compact:items-end compact:p-0 compact:pt-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -56,7 +56,7 @@ export function Modal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
             style={{ width }}
-            className="flex max-h-full max-w-full flex-col overflow-hidden rounded-xl bg-panel shadow-pop"
+            className="flex max-h-full max-w-full flex-col overflow-hidden rounded-xl bg-panel shadow-pop compact:!w-full compact:rounded-b-none"
           >
             <div className="flex items-start gap-3 border-b border-line px-5 py-4">
               {Icon && (
@@ -68,12 +68,12 @@ export function Modal({
                 <h2 className="font-semibold text-fg">{title}</h2>
                 {subtitle && <div className="mt-0.5 text-xs leading-relaxed text-muted">{subtitle}</div>}
               </div>
-              <button type="button" onClick={onClose} aria-label="Close" className="grid h-7 w-7 place-items-center rounded text-faint hover:bg-raised hover:text-fg">
+              <button type="button" onClick={onClose} aria-label="Close" className="grid h-7 w-7 shrink-0 place-items-center compact:h-10 compact:w-10 rounded text-faint hover:bg-raised hover:text-fg">
                 <X size={15} />
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-            {footer && <div className="flex items-center gap-2 border-t border-line px-5 py-3">{footer}</div>}
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 compact:px-4">{children}</div>
+            {footer && <div className="flex items-center gap-2 border-t border-line px-5 py-3 compact:flex-wrap compact:px-4 compact:pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
           </motion.div>
         </motion.div>
       )}

@@ -2,6 +2,25 @@
 
 What's new in Skein, newest first. Dates are when the work landed on `main`.
 
+## 2026-12-21 · 0.11.1 · Skein on a phone
+
+Read, play and edit a story on your phone. No format change: projects open in 0.11.0 and
+0.11.1 alike.
+
+### Added
+- **A phone layout.** On a narrow screen the editor shows one pane at a time, with tabs
+  along the bottom for the explorer, the flow, Play and details, instead of squeezing three
+  columns side by side. Select a node for **Edit**, **Add next**, **Delete** and **More**;
+  **+** adds one. Swiping pans even when it starts on a node: only a selected node moves.
+  Big flows open on their first start node at a readable size. **Back to flow** at the top of a node's details returns to the canvas.
+
+### Changed
+- On touch screens, buttons that used to appear on hover are always there, and text fields
+  no longer make iPhones zoom in.
+
+### Fixed
+- The Welcome screen no longer runs off the side of a phone.
+
 ## 2026-12-06 · 0.11.0 · Phase 11a: translating in Skein
 
 Translate a story inside Skein, see where every translation stands, and play it in any

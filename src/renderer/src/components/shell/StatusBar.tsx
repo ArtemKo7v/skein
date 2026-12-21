@@ -4,6 +4,7 @@ import { sortedTests } from '@shared/play/storyTests'
 import { isFolderProjectPath } from '@shared/projectFiles'
 import { SCHEMA_VERSION, type Project } from '@shared/schema'
 import { SKEIN_VERSION } from '@shared/version'
+import { FEEDBACK_URL } from '../../lib/feedback'
 import { displayName } from '../../lib/projectIO'
 import { usePlay } from '../../store/play'
 import { selectDirty, useProjectStore } from '../../store/projectStore'
@@ -11,11 +12,6 @@ import { useTests } from '../../store/tests'
 import { useUi } from '../../store/ui'
 import { TestStatusIcon } from '../play/TestStatus'
 import { needsAttention, useProblems } from '../problems/ProblemsPanel'
-
-/** A new GitHub issue, with the version filled in. Only the version goes along: no project content. */
-const FEEDBACK_URL = `https://github.com/charlfourie/skein/issues/new?body=${encodeURIComponent(
-  `**What happened?**\n\n\n**What did you expect?**\n\n\n**Steps to see it** (a demo is fine)\n\n\n---\nSkein ${SKEIN_VERSION} · format v${SCHEMA_VERSION}`
-)}`
 
 export function StatusBar() {
   const filePath = useProjectStore((s) => s.filePath)

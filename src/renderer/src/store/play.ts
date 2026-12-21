@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { ExportValue } from '@shared/export/types'
 import type { StateKey } from '@shared/play/explore'
 import type { PlaySession } from '../lib/playSession'
+import { useUi } from './ui'
 
 /**
  * Play panel state that other parts of the editor read (never saved):
@@ -92,8 +93,14 @@ export const usePlay = create<PlayState>((set) => ({
     set((s) => ({ session, version: s.version + 1, current: session?.currentNodeId ?? null, visited: new Set(session?.visited ?? []) })),
   touch: () =>
     set((s) => ({ version: s.version + 1, current: s.session?.currentNodeId ?? null, visited: new Set(s.session?.visited ?? []) })),
-  openFor: (flowId, tab) => set((s) => ({ open: true, flowId, tab: tab ?? s.tab, ...(s.flowId !== flowId ? { current: null, visited: EMPTY, startNodeId: null } : {}) })),
-  close: () => set({ open: false, current: null, visited: EMPTY, session: null }),
+  openFor: (flowId, tab) => {
+    useUi.getState().setPane('play')
+    set((s) => ({ open: true, flowId, tab: tab ?? s.tab, ...(s.flowId !== flowId ? { current: null, visited: EMPTY, startNodeId: null } : {}) }))
+  },
+  close: () => {
+    if (useUi.getState().pane === 'play') useUi.getState().setPane('doc')
+    set({ open: false, current: null, visited: EMPTY, session: null })
+  },
   setTab: (tab) => set({ tab }),
   setPosition: (current, visited) => set({ current, visited }),
   setOverride: (key, value) =>

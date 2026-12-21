@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { cx } from '../../lib/cx'
 
 interface PopoverProps {
   /** Bounding box of the element the popover hangs from; null = closed. */
@@ -38,12 +39,15 @@ export function Popover({ anchor, onClose, children, width = 260, align = 'start
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('pointerdown', onPointer, true)
     window.addEventListener('keydown', onKey)
-    window.addEventListener('resize', onClose)
+    // A phone's keyboard opening resizes the window too (only its height): stay open for that.
+    const openedAt = window.innerWidth
+    const onResize = () => window.innerWidth !== openedAt && onClose()
+    window.addEventListener('resize', onResize)
     window.addEventListener('blur', onClose)
     return () => {
       window.removeEventListener('pointerdown', onPointer, true)
       window.removeEventListener('keydown', onKey)
-      window.removeEventListener('resize', onClose)
+      window.removeEventListener('resize', onResize)
       window.removeEventListener('blur', onClose)
     }
   }, [anchor, onClose])
@@ -58,7 +62,7 @@ export function Popover({ anchor, onClose, children, width = 260, align = 'start
           exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.1 } }}
           transition={{ type: 'spring', stiffness: 600, damping: 36 }}
           style={{ position: 'fixed', left: pos?.left ?? anchor.left, top: pos?.top ?? anchor.bottom + 4, width }}
-          className="z-50 origin-top rounded-lg bg-panel p-1 shadow-pop"
+          className="z-50 max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] origin-top overflow-y-auto rounded-lg bg-panel p-1 shadow-pop"
           role="menu"
         >
           {children}
@@ -87,14 +91,14 @@ export function MenuItem({
       type="button"
       role="menuitem"
       onClick={onClick}
-      className="flex w-full items-start gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-raised focus-visible:bg-raised"
+      className="flex w-full items-start gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors compact:py-2.5 hover:bg-raised focus-visible:bg-raised"
     >
       <span className="mt-0.5 shrink-0" style={color ? { color } : undefined}>
         {icon}
       </span>
       <span className="min-w-0">
         <span className="block truncate text-fg">{label}</span>
-        {hint && <span className="block text-2xs leading-snug text-faint">{hint}</span>}
+        {hint && <span className={cx('block text-2xs leading-snug text-faint', /^(Ctrl|Delete$)/.test(hint) && 'touch:hidden')}>{hint}</span>}
       </span>
     </button>
   )

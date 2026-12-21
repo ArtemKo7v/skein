@@ -3,6 +3,8 @@ import { PSEUDO } from '@shared/localize'
 import type { Position } from '@shared/schema'
 
 export type LeftTab = 'explorer' | 'search' | 'problems'
+/** On a phone, the one pane showing. (Wider screens show them side by side and ignore it.) */
+export type Pane = 'explorer' | 'doc' | 'play' | 'details'
 /** How a flow is shown: the node canvas, or read as a script. */
 export type FlowView = 'canvas' | 'script'
 /** Where the cursor goes for a new line: the inspector, or the script view. */
@@ -20,6 +22,8 @@ export interface ScenePaste {
 
 /** Transient UI state shared across components (never saved). */
 interface UiState {
+  pane: Pane
+  setPane(pane: Pane): void
   exportOpen: boolean
   setExportOpen(open: boolean): void
   /** Which view the left panel shows. */
@@ -55,16 +59,18 @@ interface UiState {
 }
 
 export const useUi = create<UiState>((set) => ({
+  pane: 'doc',
+  setPane: (pane) => set({ pane }),
   exportOpen: false,
   setExportOpen: (exportOpen) => set({ exportOpen }),
   leftTab: 'explorer',
   leftRequest: 0,
-  showLeft: (leftTab) => set((s) => ({ leftTab, leftRequest: s.leftRequest + 1 })),
+  showLeft: (leftTab) => set((s) => ({ leftTab, leftRequest: s.leftRequest + 1, pane: 'explorer' })),
   setLeftTab: (leftTab) => set({ leftTab }),
   shortcutsOpen: false,
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   lineFocus: null,
-  focusLine: (nodeId, where = 'inspector') => set((s) => ({ lineFocus: { nodeId, where, nonce: (s.lineFocus?.nonce ?? 0) + 1 } })),
+  focusLine: (nodeId, where = 'inspector') => set((s) => ({ lineFocus: { nodeId, where, nonce: (s.lineFocus?.nonce ?? 0) + 1 }, pane: where === 'inspector' ? 'details' : 'doc' })),
   flowView: 'canvas',
   setFlowView: (flowView) => set({ flowView }),
   tryList: null,

@@ -149,6 +149,7 @@ export const useProjectStore = create<ProjectStore>()((set, get) => ({
   loadProject: (project, filePath, options) => {
     usePlay.getState().reset()
     releaseMediaUrls()
+    useUi.getState().setPane('doc')
     useUi.getState().setTryList(null) // a demo's list goes with the demo (openDemo sets it again)
     const frozen = produce(project, () => undefined) // freeze, so later edits share structure safely
     set({
@@ -251,6 +252,7 @@ export const useProjectStore = create<ProjectStore>()((set, get) => ({
     // Node ids are unique project-wide; find the flow that actually holds it (Play can cross flows).
     const flows = get().project?.flows ?? {}
     const flowId = flows[hintFlowId]?.nodes[nodeId] ? hintFlowId : (Object.values(flows).find((f) => f.nodes[nodeId])?.id ?? hintFlowId)
+    useUi.getState().setPane('doc') // on a phone, show the canvas it's on
     set({
       activeDoc: { kind: 'flow', id: flowId },
       selection: { kind: 'node', flowId, id: nodeId },

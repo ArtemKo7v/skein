@@ -26,7 +26,7 @@ export function LeftPanel() {
 
   return (
     <div className="flex h-full flex-col bg-panel">
-      <div className="flex h-9 shrink-0 items-center gap-0.5 px-1.5" role="tablist" aria-label="Left panel">
+      <div className="flex h-9 shrink-0 items-center gap-0.5 px-1.5 compact:h-12 compact:border-b compact:border-line" role="tablist" aria-label="Left panel">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -36,7 +36,7 @@ export function LeftPanel() {
             title={t.label}
             onClick={() => (t.id === 'search' ? useUi.getState().showLeft('search') : setTab(t.id))}
             className={cx(
-              'flex h-7 items-center gap-1.5 rounded-md px-2 text-2xs font-semibold uppercase tracking-wider transition-colors',
+              'flex h-7 items-center gap-1.5 rounded-md px-2 text-2xs compact:h-9 compact:flex-1 compact:justify-center font-semibold uppercase tracking-wider transition-colors',
               tab === t.id ? 'bg-raised text-fg' : 'text-faint hover:text-muted'
             )}
           >

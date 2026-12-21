@@ -534,7 +534,7 @@ function Activities({ project }: { project: Project }) {
                   <DurationInput value={a.minutes} onCommit={(m) => m !== null && updateActivity(a.id, { minutes: m })} className="py-1 text-xs" />
                 </div>
                 <span className="w-14 text-right text-2xs text-faint">{used === 1 ? '1 node' : `${used} nodes`}</span>
-                <IconButton size="sm" tone="danger" icon={X} label={`Delete ${a.name}`} onClick={() => removeActivity(a.id)} className="opacity-0 group-hover:opacity-100" />
+                <IconButton size="sm" tone="danger" icon={X} label={`Delete ${a.name}`} onClick={() => removeActivity(a.id)} className="opacity-0 group-hover:opacity-100 touch:opacity-100" />
               </div>
             )
           })}
@@ -625,7 +625,7 @@ function PhaseChip({
           <Play size={10} fill="currentColor" />
         </span>
       )}
-      <IconButton size="sm" tone="danger" icon={X} label={`Delete ${label}`} onClick={onRemove} className="opacity-0 group-hover:opacity-100" />
+      <IconButton size="sm" tone="danger" icon={X} label={`Delete ${label}`} onClick={onRemove} className="opacity-0 group-hover:opacity-100 touch:opacity-100" />
     </Reorder.Item>
   )
 }

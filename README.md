@@ -53,6 +53,7 @@ It's built for:
 | 🌍 **Translation built in** | Every line has a stable ID. Add languages, translate in place or in one table, and see what's a draft, final or outdated since the line changed. Placeholders like `{Player.Coins}` are protected, character limits flagged, and Play (with voice preview) runs in any language, or a pseudo-language to test the game. |
 | 💬 **Made for teams** | Comment threads on any node, and one file per flow, so people working on different scenes never collide in git. |
 | 🔒 **Yours, on your disk** | No accounts, no server. Files are written atomically, repaired after messy merges, and watched for `git pull` changes. |
+| 📱 **Works on a phone** | The editor shows one pane at a time with tabs along the bottom (Explorer, Flow, Play, Details), buttons for whatever you've selected, and a canvas you can swipe around without moving nodes by accident. Best for reading, playing and quick edits; big flows are still easier on a wide screen. |
 | 🌐 **Runs in your browser** | Nothing to install. [Open it](https://skein.charl.space/app/) and work on files on your own disk. Chrome, Edge and Arc open and save project folders; Firefox and Safari use single files. |
 
 ## 🚀 Quick start

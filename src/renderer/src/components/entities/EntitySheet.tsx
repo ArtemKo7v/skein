@@ -35,7 +35,7 @@ export function EntitySheet({ entity }: { entity: Entity }) {
 
   if (!template) {
     return (
-      <div className="mx-auto max-w-2xl px-6 pt-10">
+      <div className="mx-auto max-w-2xl px-6 compact:px-4 pt-10">
         <div className="flex items-start gap-3 rounded-xl border border-danger/40 bg-danger/[0.06] p-4">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-danger" />
           <div>
@@ -57,7 +57,7 @@ export function EntitySheet({ entity }: { entity: Entity }) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl px-6 pb-16 pt-6">
+      <div className="mx-auto max-w-3xl px-6 compact:px-4 pb-16 pt-6">
         <DocHeader
           icon={templateIcon(template.icon)}
           color={template.color}
@@ -106,9 +106,9 @@ export function EntitySheet({ entity }: { entity: Entity }) {
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: Math.min(i * 0.02, 0.2) }}
-                    className="grid grid-cols-[minmax(120px,200px)_1fr_28px] items-start gap-4 px-4 py-3"
+                    className="grid grid-cols-[minmax(120px,200px)_1fr_28px] items-start gap-4 px-4 py-3 compact:grid-cols-[minmax(0,1fr)_28px] compact:gap-x-2 compact:gap-y-1.5"
                   >
-                    <div className="pt-1.5">
+                    <div className="pt-1.5 compact:col-span-2 compact:pt-0">
                       <div className="flex items-center gap-1.5">
                         <span
                           className={cx('h-1.5 w-1.5 shrink-0 rounded-full transition-colors', overridden ? 'bg-accent' : 'bg-line')}
@@ -274,8 +274,8 @@ function RelationshipsSection({ project, entity }: { project: Project; entity: E
                     const own = entity.relations?.[rel.id]?.[t.id]
                     const overridden = own !== undefined
                     return (
-                      <div key={t.id} className="grid grid-cols-[minmax(120px,200px)_1fr_28px] items-center gap-4 px-4 py-2">
-                        <span className="flex items-center gap-1.5 text-xs">
+                      <div key={t.id} className="grid grid-cols-[minmax(120px,200px)_1fr_28px] items-center gap-4 px-4 py-2 compact:grid-cols-[minmax(0,1fr)_28px] compact:gap-x-2 compact:gap-y-1.5">
+                        <span className="flex items-center gap-1.5 text-xs compact:col-span-2">
                           <span className={cx('h-1.5 w-1.5 rounded-full', overridden ? 'bg-accent' : 'bg-line')} />
                           <ArrowRight size={11} className="text-faint" />
                           <span className={overridden ? 'text-fg' : 'text-muted'}>{t.name}</span>

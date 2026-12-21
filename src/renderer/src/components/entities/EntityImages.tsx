@@ -172,9 +172,9 @@ function PortraitSlot({ entity, item, onFiles }: { entity: Entity; item: MediaIt
           </button>
         )}
         {item && (
-          <div className="absolute right-1 top-1 flex gap-0.5 rounded-md bg-bg/80 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-            <IconButton icon={Upload} label="Replace portrait" size="sm" onPointerDown={(e) => e.stopPropagation()} onClick={browse} />
-            <IconButton icon={X} label="Remove portrait" size="sm" tone="danger" onPointerDown={(e) => e.stopPropagation()} onClick={() => clearPortrait(entity.id)} />
+          <div className="absolute right-1 top-1 flex gap-0.5 rounded-md bg-bg/80 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 touch:opacity-100 group-focus-within:opacity-100">
+            <IconButton icon={Upload} label="Replace portrait" size="sm" className="compact:!h-7 compact:!w-7" onPointerDown={(e) => e.stopPropagation()} onClick={browse} />
+            <IconButton icon={X} label="Remove portrait" size="sm" className="compact:!h-7 compact:!w-7" tone="danger" onPointerDown={(e) => e.stopPropagation()} onClick={() => clearPortrait(entity.id)} />
           </div>
         )}
         {picker(false)}
@@ -218,18 +218,18 @@ function ImageStrip({ project, entity, onFiles }: { project: Project; entity: En
                     style={{ width: THUMB, height: THUMB }}
                   >
                     <Thumb item={item} />
-                    <div className="absolute right-1 top-1 flex gap-0.5 rounded-md bg-bg/80 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                    <div className="absolute right-1 top-1 flex gap-0.5 rounded-md bg-bg/80 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 touch:opacity-100 group-focus-within:opacity-100">
                       <IconButton
                         icon={UserRound}
                         label="Use as portrait"
-                        size="sm"
+                        size="sm" className="compact:!h-7 compact:!w-7"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => makeEntityPortrait(entity.id, id)}
                       />
                       <IconButton
                         icon={X}
                         label="Remove image"
-                        size="sm"
+                        size="sm" className="compact:!h-7 compact:!w-7"
                         tone="danger"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => removeEntityImage(entity.id, id)}

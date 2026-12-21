@@ -50,7 +50,7 @@ export function Workspace() {
 
   return (
     <div className="flex h-full flex-col bg-bg">
-      <div className="flex h-9 shrink-0 items-end gap-1 border-b border-line bg-panel px-2">
+      <div className="flex h-9 shrink-0 items-end gap-1 border-b border-line bg-panel px-2 compact:h-11">
         <AnimatePresence initial={false} mode="popLayout">
           {info && TabIcon && (
             <motion.div
@@ -60,14 +60,14 @@ export function Workspace() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
               transition={{ type: 'spring', stiffness: 500, damping: 36 }}
-              className="relative -mb-px flex h-8 max-w-[260px] items-center gap-2 rounded-t-md border border-b-0 border-line bg-bg px-3"
+              className="relative -mb-px flex h-8 max-w-[260px] items-center compact:h-9 compact:min-w-0 compact:shrink gap-2 rounded-t-md border border-b-0 border-line bg-bg px-3"
             >
               <TabIcon size={13} className="shrink-0" style={{ color: info.color }} />
               <span className="truncate text-xs font-medium">{info.name}</span>
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <LanguageSwitch project={project} />
           {isFlow && <ViewSwitch view={flowView} />}
         </div>
@@ -99,14 +99,15 @@ function ViewSwitch({ view }: { view: FlowView }) {
           type="button"
           role="tab"
           aria-selected={view === id}
+          aria-label={label}
           onClick={() => setView(id)}
           className={cx(
-            'flex h-6 items-center gap-1.5 rounded px-2 text-2xs font-medium transition-colors',
+            'flex h-6 items-center gap-1.5 rounded px-2 text-2xs font-medium transition-colors compact:h-8 compact:px-3',
             view === id ? 'bg-raised text-fg' : 'text-faint hover:text-fg'
           )}
         >
-          <Icon size={12} />
-          {label}
+          <Icon size={12} className="compact:h-4 compact:w-4" />
+          <span className="compact:hidden">{label}</span>
         </button>
       ))}
     </div>

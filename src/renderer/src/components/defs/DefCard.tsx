@@ -112,7 +112,7 @@ export function DefCard({
         expanded ? 'border-accent/40' : hasError ? 'border-danger/40' : 'border-line hover:border-faint/50'
       )}
     >
-      <div className="flex items-center gap-2 py-1.5 pl-1 pr-1.5">
+      <div className="flex items-center gap-2 py-1.5 pl-1 pr-1.5 compact:flex-wrap compact:gap-1">
         <button
           type="button"
           aria-label="Drag to reorder"
@@ -147,7 +147,7 @@ export function DefCard({
             </span>
           )}
         </div>
-        <div className="w-32 shrink-0">
+        <div className={cx('w-32 shrink-0 compact:order-1 compact:ml-14 compact:w-auto compact:flex-1 compact:basis-[calc(100%-7rem)]', !expanded && 'compact:hidden')}>
           <Select
             value={def.type}
             options={types.map((t) => ({ value: t, label: PROPERTY_TYPE_META[t].label }))}
@@ -157,7 +157,7 @@ export function DefCard({
         <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }}>
           <IconButton size="sm" icon={ChevronDown} label={expanded ? 'Collapse' : 'Settings'} active={expanded} onClick={onToggle} />
         </motion.span>
-        <IconButton size="sm" tone="danger" icon={Trash2} label={`Delete ${def.name}`} onClick={() => void remove()} />
+        <IconButton size="sm" tone="danger" icon={Trash2} label={`Delete ${def.name}`} onClick={() => void remove()} className={cx('compact:order-2', !expanded && 'compact:hidden')} />
       </div>
       {!expanded && issues.length > 0 && (
         <div className="px-10 pb-2">

@@ -28,7 +28,7 @@ export function Welcome() {
   }
 
   return (
-    <div className="relative grid h-full place-items-center overflow-y-auto bg-bg">
+    <div className="relative grid h-full grid-cols-[minmax(0,1fr)] place-items-center overflow-y-auto bg-bg">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -43,7 +43,7 @@ export function Welcome() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-        className="relative w-[560px] max-w-[calc(100%-32px)] py-10"
+        className="relative w-[560px] max-w-[calc(100%-32px)] py-10 compact:py-6"
       >
         <div className="flex items-center gap-3">
           <Logo size={36} />
@@ -98,7 +98,7 @@ export function Welcome() {
 
         <section className="mt-8">
           <h2 className="mb-2 text-2xs font-semibold uppercase tracking-wider text-faint">Try a demo</h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 compact:grid-cols-1">
             {DEMOS.map((demo, i) => (
               <DemoCard key={demo.id} demo={demo} delay={0.15 + i * 0.05} wide={i === DEMOS.length - 1 && DEMOS.length % 2 === 1} />
             ))}
@@ -139,7 +139,7 @@ export function Welcome() {
                     type="button"
                     onClick={() => void removeRecent(item.path)}
                     aria-label={`Remove ${item.name} from recent`}
-                    className="grid h-6 w-6 place-items-center rounded text-faint opacity-0 transition hover:bg-raised hover:text-fg group-hover:opacity-100"
+                    className="grid h-6 w-6 shrink-0 place-items-center rounded compact:h-10 compact:w-10 text-faint opacity-0 transition hover:bg-raised hover:text-fg group-hover:opacity-100 touch:opacity-100"
                   >
                     <X size={13} />
                   </button>
@@ -172,8 +172,8 @@ function RecoveryList({ records, onDiscard }: { records: RecoveryRecord[]; onDis
       </p>
       <ul className="flex flex-col gap-1.5">
         {records.map((r) => (
-          <li key={r.projectId} className="flex items-center gap-3 rounded-lg bg-panel/80 px-3 py-2">
-            <span className="flex min-w-0 flex-1 flex-col">
+          <li key={r.projectId} className="flex items-center gap-3 rounded-lg bg-panel/80 px-3 py-2 compact:flex-wrap compact:gap-2">
+            <span className="flex min-w-0 flex-1 flex-col compact:basis-full">
               <span className="truncate font-medium text-fg">{r.name}</span>
               <span className="truncate text-2xs text-faint">
                 {recoveredWhen(r.savedAt)} · {r.path ? displayName(r.path) : 'never saved'}
@@ -219,7 +219,7 @@ function ActionCard({
       <Icon size={20} strokeWidth={1.6} className="text-accent transition-transform group-hover:scale-110" />
       <span className="flex items-end justify-between">
         <span className="font-medium text-fg">{title}</span>
-        <kbd className="rounded bg-bg px-1.5 py-0.5 font-mono text-2xs text-faint">{hint}</kbd>
+        <kbd className="rounded bg-bg px-1.5 py-0.5 font-mono text-2xs text-faint touch:hidden">{hint}</kbd>
       </span>
     </motion.button>
   )
@@ -238,7 +238,7 @@ function DemoCard({ demo, delay, wide }: { demo: Demo; delay: number; wide?: boo
       transition={{ delay, type: 'spring', stiffness: 400, damping: 30 }}
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
-      className={`${wide ? 'col-span-2 ' : ''}group flex flex-col gap-2 rounded-xl border border-dashed border-line bg-panel/50 p-4 text-left transition-colors hover:border-accent/50 hover:bg-raised/70 focus-visible:ring-2 focus-visible:ring-accent/60`}
+      className={`${wide ? 'col-span-2 compact:col-span-1 ' : ''}group flex flex-col gap-2 rounded-xl border border-dashed border-line bg-panel/50 p-4 text-left transition-colors hover:border-accent/50 hover:bg-raised/70 focus-visible:ring-2 focus-visible:ring-accent/60`}
     >
       <span className="flex items-center justify-between">
         <Icon size={18} strokeWidth={1.6} className="text-accent transition-transform group-hover:scale-110" />

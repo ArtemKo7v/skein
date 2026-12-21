@@ -162,21 +162,21 @@ export function LanguagesPage({ project }: { project: Project }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-0.5 rounded-md bg-bg p-0.5 ring-1 ring-line">
+        <div className="flex items-center gap-0.5 rounded-md bg-bg p-0.5 ring-1 ring-line compact:flex-wrap">
           {FILTERS.map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
               aria-pressed={filter === f.id}
-              className={cx('flex h-6 items-center gap-1 rounded px-2 text-2xs font-medium', filter === f.id ? 'bg-raised text-fg' : 'text-faint hover:text-fg')}
+              className={cx('flex h-6 items-center gap-1 rounded px-2 text-2xs font-medium compact:h-9', filter === f.id ? 'bg-raised text-fg' : 'text-faint hover:text-fg')}
             >
               {f.label}
               <span className="tabular-nums text-faint">{f.n}</span>
             </button>
           ))}
         </div>
-        <select aria-label="Flow" value={flowId} onChange={(e) => setFlowId(e.target.value)} className={cx(inputClass, '!h-7 !w-auto max-w-[220px] py-0 text-xs')}>
+        <select aria-label="Flow" value={flowId} onChange={(e) => setFlowId(e.target.value)} className={cx(inputClass, '!h-7 !w-auto max-w-[220px] py-0 text-xs compact:!h-10 compact:!w-0 compact:min-w-[8rem] compact:flex-1')}>
           <option value="">Every flow</option>
           {flows.map((f) => (
             <option key={f.id} value={f.id}>
@@ -184,7 +184,7 @@ export function LanguagesPage({ project }: { project: Project }) {
             </option>
           ))}
         </select>
-        <select aria-label="Character" value={speakerId} onChange={(e) => setSpeakerId(e.target.value)} className={cx(inputClass, '!h-7 !w-auto max-w-[220px] py-0 text-xs')}>
+        <select aria-label="Character" value={speakerId} onChange={(e) => setSpeakerId(e.target.value)} className={cx(inputClass, '!h-7 !w-auto max-w-[220px] py-0 text-xs compact:!h-10 compact:!w-0 compact:min-w-[8rem] compact:flex-1')}>
           <option value="">Every character</option>
           {people.map((p) => (
             <option key={p.id} value={p.id}>
@@ -192,14 +192,14 @@ export function LanguagesPage({ project }: { project: Project }) {
             </option>
           ))}
         </select>
-        <label className="relative ml-auto">
+        <label className="relative ml-auto compact:ml-0 compact:w-full">
           <Search size={12} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-faint" />
           <input
             aria-label="Find text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Find text or ID"
-            className={cx(inputClass, '!h-7 !w-48 py-0 pl-6 text-xs')}
+            className={cx(inputClass, '!h-7 !w-48 py-0 pl-6 text-xs compact:!h-10 compact:!w-full')}
           />
         </label>
       </div>
@@ -243,15 +243,15 @@ export function LanguagesPage({ project }: { project: Project }) {
         </p>
       ) : (
         <div className="overflow-hidden rounded-lg border border-line">
-          <div className="grid grid-cols-[28px_minmax(120px,0.7fr)_minmax(0,1.2fr)_minmax(0,1.6fr)] items-center gap-3 border-b border-line bg-panel/70 px-3 py-1.5 text-2xs font-semibold uppercase tracking-wider text-faint">
+          <div className="grid grid-cols-[28px_minmax(120px,0.7fr)_minmax(0,1.2fr)_minmax(0,1.6fr)] compact:flex items-center gap-3 border-b border-line bg-panel/70 px-3 py-1.5 text-2xs font-semibold uppercase tracking-wider text-faint">
             <input
               type="checkbox"
               aria-label="Select all shown"
               checked={rows.slice(0, shown).every((s) => picked.has(s.key))}
               onChange={(e) => setPicked(e.target.checked ? new Set(rows.slice(0, shown).map((s) => s.key)) : new Set())}
             />
-            <span>Where</span>
-            <span>{isSource ? 'Status' : languageName(source)}</span>
+            <span className="compact:hidden">Where</span>
+            <span className="compact:hidden">{isSource ? 'Status' : languageName(source)}</span>
             <span>{isSource ? `Text (${languageName(source)})` : languageName(lang)}</span>
           </div>
           {rows.slice(0, shown).map((s) => (
@@ -325,12 +325,12 @@ function Row({
     else if (s.entityId) select({ kind: 'entity', id: s.entityId })
   }
   return (
-    <div className={cx('grid grid-cols-[28px_minmax(120px,0.7fr)_minmax(0,1.2fr)_minmax(0,1.6fr)] items-start gap-3 border-b border-line/60 px-3 py-2 last:border-b-0', picked && 'bg-accent/5')}>
+    <div className={cx('grid grid-cols-[28px_minmax(120px,0.7fr)_minmax(0,1.2fr)_minmax(0,1.6fr)] items-start gap-3 compact:grid-cols-[28px_minmax(0,1fr)] compact:gap-y-1.5 compact:[&>*:nth-child(n+3)]:col-start-2 border-b border-line/60 px-3 py-2 last:border-b-0', picked && 'bg-accent/5')}>
       <input type="checkbox" aria-label={`Select ${s.key}`} checked={picked} onChange={(e) => onPick(e.target.checked)} className="mt-1" />
       <div className="min-w-0">
         <button type="button" onClick={open} className="group flex max-w-full items-center gap-1 text-left text-xs text-muted hover:text-accent" title="Open it">
           <span className="truncate">{speaker?.name ?? (s.kind === 'line' ? 'Narration' : KIND_LABEL[s.kind])}</span>
-          <Crosshair size={10} className="shrink-0 opacity-0 group-hover:opacity-100" />
+          <Crosshair size={10} className="shrink-0 opacity-0 group-hover:opacity-100 touch:opacity-100" />
         </button>
         <p className="truncate text-2xs text-faint">
           {speaker && s.kind !== 'line' ? `${KIND_LABEL[s.kind]} · ` : ''}

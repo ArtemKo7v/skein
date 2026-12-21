@@ -27,6 +27,15 @@ body,
   height: 100%;
 }
 
+/* Phone browsers slide their address bar away: follow the space that's really there. */
+@supports (height: 100dvh) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+  }
+}
+
 body {
   @apply overflow-hidden bg-bg font-sans text-[13px] text-fg antialiased;
   user-select: none;
@@ -44,6 +53,15 @@ textarea,
 
 :focus-visible {
   outline: none;
+}
+
+/* iOS zooms the whole page into any field with text under 16px. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /* Slim, unobtrusive scrollbars */
@@ -249,6 +267,21 @@ textarea,
   .sk-snap-pulse,
   .react-flow__handle.sk-handle--valid {
     animation: none;
+  }
+}
+
+/* Fingers need more to aim at. Only the selected node's connection points grow, so a
+   pan that begins near another node's doesn't pull out a connection. */
+@media (pointer: coarse) {
+  .react-flow__handle.sk-handle {
+    width: 16px;
+    height: 16px;
+  }
+  .react-flow__node.selected .sk-handle::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    border-radius: 999px;
   }
 }
 

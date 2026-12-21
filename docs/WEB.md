@@ -21,6 +21,28 @@ uploaded anywhere.
 Chromium browsers use the [File System Access API](https://developer.mozilla.org/docs/Web/API/File_System_API).
 Firefox and Safari don't offer it, so Skein falls back to uploads and downloads there.
 
+## On a phone
+
+On a narrow screen (or a phone held sideways) the editor shows one pane at a time, with
+tabs along the bottom: **Explorer** (with search and problems), **Flow** (or the page
+that's open), **Play** and **Details** (the inspector). Opening something from the
+explorer, search or problems shows it straight away. New, Open, Save as and Export are
+under **⋮** at the top.
+
+On the canvas:
+
+- Swipe to pan and pinch to zoom. A big flow opens on its first start node; **Fit to view**
+  shows all of it.
+- Tap a node or connection to select it. The bar at the bottom has **Edit**, **Add next**
+  (a node connected after it), **Delete** and **More** (copy, duplicate, select after or before).
+  **Back to flow** at the top of Details returns to the canvas.
+- Only a selected node moves when you drag it, so swiping across the others is safe.
+- **+** adds a node in the middle of the screen. To connect two nodes, select one and drag
+  from its output.
+
+What a phone's browser can open and save follows the table above. Where it can't open files
+in place, Save downloads a copy.
+
 ## Shortcuts
 
 | Keys | Does |

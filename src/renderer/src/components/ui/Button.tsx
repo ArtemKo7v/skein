@@ -16,7 +16,7 @@ export function Button({ variant = 'subtle', icon: Icon, className, children, ..
       whileTap={{ scale: 0.96 }}
       transition={{ type: 'spring', stiffness: 600, damping: 30 }}
       className={cx(
-        'inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors',
+        'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors compact:h-10 compact:justify-center compact:px-3.5 compact:text-sm',
         'focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-40',
         variant === 'primary' && 'bg-accent text-bg hover:bg-accent/90',
         variant === 'subtle' && 'bg-raised text-fg ring-1 ring-line hover:bg-line/70',

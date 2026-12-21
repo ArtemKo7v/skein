@@ -38,9 +38,9 @@ export function ExternalChangeBanner() {
           className="shrink-0 overflow-hidden border-b border-warn/25 bg-warn/[0.08]"
           role="alert"
         >
-          <div className="flex items-center gap-3 px-3 py-2">
+          <div className="flex items-center gap-3 px-3 py-2 compact:flex-wrap">
             <AlertTriangle size={15} className="shrink-0 text-warn" />
-            <p className="min-w-0 flex-1 text-xs text-fg">
+            <p className="min-w-0 flex-1 text-xs text-fg compact:basis-[calc(100%-2rem)]">
               {change.deleted ? (
                 <>The project file was moved or deleted on disk. Save to write it back.</>
               ) : (

@@ -30,7 +30,7 @@ export function IconButton({
       className={cx(
         'inline-flex shrink-0 items-center justify-center rounded-md transition-colors',
         'focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-35',
-        size === 'sm' ? 'h-6 w-6' : 'h-8 w-8',
+        size === 'sm' ? 'h-6 w-6 compact:h-9 compact:w-9' : 'h-8 w-8 compact:h-10 compact:w-10',
         tone === 'accent'
           ? 'text-accent hover:bg-accent/15'
           : tone === 'danger'

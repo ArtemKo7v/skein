@@ -144,7 +144,7 @@ function TestCard({
             onCommit={(name) => updateTest(t.id, { name })}
             className="h-7 border-transparent bg-transparent px-1 py-0.5 pr-6 text-xs font-medium hover:border-line"
           />
-          <Pencil size={11} className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-faint opacity-0 transition-opacity group-hover/name:opacity-100" />
+          <Pencil size={11} className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-faint opacity-0 transition-opacity group-hover/name:opacity-100 touch:opacity-100" />
         </div>
         {t.kind === 'play' && (
           <IconButton size="sm" icon={Play} label="Play this test's route" onClick={() => onPlayRoute(t.flowId, t.scenarioId, t.route ?? [])} />

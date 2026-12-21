@@ -10,6 +10,7 @@ import { speakerPortrait } from '@shared/entityMedia'
 import { canSpeak, speak } from '../../store/voices'
 import { IconButton } from '../ui/IconButton'
 import { Avatar } from '../ui/Avatar'
+import { useCompact } from '../../hooks/useCompact'
 import { cx } from '../../lib/cx'
 import { quickEntryKey } from '../../lib/quickKeys'
 import { toast } from '../../lib/toast'
@@ -66,10 +67,10 @@ export function ScriptView({ flow }: { flow: Flow }) {
 
   return (
     <div className="flex h-full flex-col" onPaste={onPaste}>
-      <div className="flex shrink-0 items-center gap-2 border-b border-line px-4 py-2">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line px-4 py-2 compact:gap-0 compact:py-1 compact:pr-1">
         <p className="min-w-0 flex-1 truncate text-xs text-muted">
-          {lines} line{lines === 1 ? '' : 's'} · {formatCount(flowWords)} words · {readAloud(flowWords)} aloud · Enter adds the next line · Alt+↑/↓ changes the
-          speaker
+          {lines} line{lines === 1 ? '' : 's'} · {formatCount(flowWords)} words · {readAloud(flowWords)} aloud
+          <span className="touch:hidden"> · Enter adds the next line · Alt+↑/↓ changes the speaker</span>
         </p>
         <Button variant="ghost" icon={ClipboardPaste} onClick={() => openScene(flow, '', selectedId)}>
           Paste a scene…
@@ -79,7 +80,7 @@ export function ScriptView({ flow }: { flow: Flow }) {
         </Button>
       </div>
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
-        <div className="mx-auto max-w-[760px] px-6 py-6">
+        <div className="mx-auto max-w-[760px] px-6 py-6 compact:px-2 compact:py-3">
           {items.length === 0 ? (
             <p className="py-16 text-center text-sm text-faint">This flow is empty. Add a node on the canvas, or paste a scene.</p>
           ) : (
@@ -118,7 +119,8 @@ function openScene(flow: Flow, text: string, after: string | null) {
 
 function Row({ project, flow, item, selectedId, endings }: { project: Project; flow: Flow; item: ScriptItem; selectedId: string | null; endings: Map<string, number> }) {
   const select = useProjectStore((s) => s.select)
-  const indent = { paddingLeft: item.depth * 28 }
+  const compact = useCompact()
+  const indent = { paddingLeft: item.depth * (compact ? 10 : 28) }
   const node = 'nodeId' in item ? flow.nodes[item.nodeId] : undefined
   const pick = () => node && select({ kind: 'node', flowId: flow.id, id: node.id })
   const selected = node !== undefined && node.id === selectedId && item.kind !== 'when'
@@ -157,13 +159,13 @@ function Row({ project, flow, item, selectedId, endings }: { project: Project; f
       <div
         onMouseDown={pick}
         className={cx(
-          'relative mb-1.5 flex gap-2 rounded-lg border px-3 py-2 transition-colors',
+          'relative mb-1.5 flex gap-2 rounded-lg border px-3 py-2 transition-colors compact:flex-wrap compact:gap-x-1 compact:px-2',
           selected ? 'border-accent/60 bg-accent/5' : 'border-transparent hover:border-line hover:bg-panel/60'
         )}
       >
         {branch && <BranchMark flowId={flow.id} branch={branch} />}
         <div className="min-w-0 flex-1">{body}</div>
-        <div className="flex shrink-0 items-start gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="flex shrink-0 items-start gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100 group-focus-within:opacity-100">
           {actions}
           {node && <ShowOnCanvas flowId={flow.id} nodeId={node.id} />}
         </div>
@@ -204,6 +206,7 @@ function Row({ project, flow, item, selectedId, endings }: { project: Project; f
 function LineBody({ project, flow, nodeId, chosenAs, ending }: { project: Project; flow: Flow; nodeId: string; chosenAs: string; ending: number | null }) {
   const node = flow.nodes[nodeId]
   const lineFocus = useUi((s) => s.lineFocus)
+  const compact = useCompact()
   const lang = useViewLanguage(project)
   const mine = lineFocus?.nodeId === nodeId && lineFocus.where === 'script'
   useEffect(() => {
@@ -212,7 +215,7 @@ function LineBody({ project, flow, nodeId, chosenAs, ending }: { project: Projec
   const { text, menuText } = lineParts(project, node)
   const speakerId = typeof node.data.speakerId === 'string' ? node.data.speakerId : ''
   const portrait = speakerPortrait(project, speakerId)
-  const rows = Math.max(1, text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 72)), 0))
+  const rows = Math.max(1, text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / (compact ? 34 : 72))), 0))
   return (
     <div>
       <div className="flex items-center gap-2">
@@ -221,7 +224,7 @@ function LineBody({ project, flow, nodeId, chosenAs, ending }: { project: Projec
           value={project.entities[speakerId] ? speakerId : ''}
           onChange={(e) => updateNodeData(flow.id, nodeId, { speakerId: e.target.value || null })}
           aria-label="Speaker"
-          className="max-w-[220px] cursor-pointer rounded bg-transparent py-0.5 pr-1 text-2xs font-semibold uppercase tracking-wider text-accent outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-accent/40"
+          className="max-w-[220px] cursor-pointer rounded bg-transparent py-0.5 pr-1 text-2xs font-semibold uppercase tracking-wider text-accent outline-none touch:normal-case touch:tracking-normal hover:bg-raised focus-visible:ring-2 focus-visible:ring-accent/40"
         >
           <option value="">Narration</option>
           {speakerOrder(project).map((id) => (
@@ -279,7 +282,7 @@ function BranchMark({ flowId, branch }: { flowId: string; branch: BranchInfo }) 
   return (
     <div className="flex w-6 shrink-0 flex-col items-center pt-0.5" title={title}>
       <span className="font-mono text-xs font-semibold text-accent">{label}</span>
-      <div className="flex flex-col opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="flex flex-col opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100">
         <button
           type="button"
           disabled={branch.index === 0}

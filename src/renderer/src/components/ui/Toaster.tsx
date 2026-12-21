@@ -14,7 +14,7 @@ const TONE: Record<ToastTone, { icon: LucideIcon; className: string }> = {
 export function Toaster() {
   const toasts = useToasts((s) => s.toasts)
   return (
-    <ol className="pointer-events-none fixed bottom-9 right-3 z-50 flex w-[360px] max-w-[calc(100vw-24px)] flex-col gap-2">
+    <ol className="pointer-events-none fixed bottom-9 right-3 z-50 flex w-[360px] max-w-[calc(100vw-24px)] flex-col gap-2 compact:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]">
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} />
@@ -54,7 +54,7 @@ function ToastItem({ toast }: { toast: Toast }) {
         type="button"
         onClick={() => dismiss(toast.id)}
         aria-label="Dismiss"
-        className="-m-1 h-6 w-6 shrink-0 rounded text-faint transition-colors hover:bg-raised hover:text-fg"
+        className="-m-1 h-6 w-6 shrink-0 compact:h-9 compact:w-9 rounded text-faint transition-colors hover:bg-raised hover:text-fg"
       >
         <X size={14} className="mx-auto" />
       </button>

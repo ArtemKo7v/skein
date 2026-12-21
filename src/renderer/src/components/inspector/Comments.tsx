@@ -108,7 +108,7 @@ function CommentView({ flowId, comment: c }: { flowId: string; comment: NodeComm
           {when(c.createdAt)}
         </span>
         <div className="flex-1" />
-        <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <span className="opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100 focus-within:opacity-100">
           <IconButton size="sm" icon={Trash2} tone="danger" label="Delete" onClick={remove} />
         </span>
       </div>
