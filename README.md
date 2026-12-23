@@ -1,3 +1,4 @@
+<!-- Modified in the ArtemKo7v/skein fork; see FORK.md. -->
 <div align="center">
 
 # 🧶 Skein
@@ -19,6 +20,12 @@ in the spirit of articy:draft, with no accounts and no cloud lock-in.
 <img src="docs/images/demo.gif" alt="Opening the Coffee Order demo and playing it: a flat white spends 4 of 5 coins, then asking for a hot chocolate with 1 coin left gets Pip saying it costs 3 and you have 1, and you choose again" width="860">
 
 </div>
+
+> **This is a fork** of [charlfourie/skein](https://github.com/charlfourie/skein), not the
+> official version. It stops typed text from being lost, can serve a project to your other
+> devices, and corrects what is said about Brave. The project and export formats are
+> unchanged. The changes are on the `fixes` branch and listed in [FORK.md](FORK.md). The links
+> to the hosted editor and the clone command below lead to the original.
 
 ## What is Skein?
 
@@ -62,7 +69,7 @@ Open **[skein.charl.space](https://skein.charl.space)** and press **Play a demo*
 **Open the editor** and pick **New project** to start your own. Nothing to install, and no account.
 
 Skein reads and writes files on your own computer: nothing you write is uploaded. Chrome,
-Edge, Brave and Arc open and save project folders in place; Firefox and Safari open a
+Edge and Arc open and save project folders in place; Brave, Firefox and Safari open a
 single file by upload and save it by download. See [docs/WEB.md](docs/WEB.md). The hosted
 version counts anonymous visits (no cookies, nothing from your projects).
 
