@@ -1,3 +1,4 @@
+// Modified in the ArtemKo7v/skein fork; see FORK.md.
 /**
  * Recovery copies: while a project has unsaved changes, a copy of it is kept in
  * the browser's own storage, so a crash, a closed tab or a flat battery doesn't
@@ -11,6 +12,7 @@
 import { parseProject } from '@shared/parse'
 import type { Project } from '@shared/schema'
 import { selectDirty, useProjectStore } from '../store/projectStore'
+import { flushDrafts } from './drafts'
 
 export interface RecoveryRecord {
   projectId: string
@@ -149,10 +151,14 @@ export function startRecovery(using: RecoveryBackend = indexedDbBackend): { stop
     timer ??= setTimeout(write, RECOVERY_DELAY_MS)
   })
 
-  const onHide = () => {
-    if (document.visibilityState === 'hidden') void write()
+  // The page may not come back: take in the text still being typed too.
+  const onPageHide = () => {
+    flushDrafts()
+    void write()
   }
-  const onPageHide = () => void write()
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') onPageHide()
+  }
   const hasDocument = typeof document !== 'undefined'
   if (hasDocument) {
     document.addEventListener('visibilitychange', onHide)
