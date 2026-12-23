@@ -1,15 +1,18 @@
+// Modified in the ArtemKo7v/skein fork; see FORK.md.
 import { motion } from 'framer-motion'
 import { BookOpen, Coffee, FilePlus2, FileWarning, FolderOpen, Gem, LifeBuoy, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { RecentProject } from '@shared/bridge'
 import { DEMOS, type Demo } from '../demos'
 import { displayName, newProject, openDemo, openProject, openProjectFile, recoveredWhen, restoreRecovery } from '../lib/projectIO'
+import { noFoldersReason } from '../lib/folderAccess'
 import { discardRecovery, listRecovery, type RecoveryRecord } from '../lib/recovery'
 import { dirname, shortcut } from '../lib/platform'
 import { Button } from './ui/Button'
 import { Logo } from './ui/Logo'
 
 export function Welcome() {
+  const noFolders = noFoldersReason({ supportsFolders: window.api.supportsFolders, secure: window.isSecureContext, brave: 'brave' in navigator })
   const [recent, setRecent] = useState<RecentProject[] | null>(null)
   const [recovered, setRecovered] = useState<RecoveryRecord[]>([])
 
@@ -93,6 +96,12 @@ export function Welcome() {
             <button type="button" className="text-accent hover:underline" onClick={() => void openProjectFile()}>
               Open a file…
             </button>
+          </p>
+        )}
+        {noFolders && (
+          <p role="note" className="mt-3 rounded-lg border border-warn/40 bg-warn/5 px-3 py-2 text-xs leading-relaxed text-muted">
+            {noFolders} Here you can open a single <span className="font-mono">.skein.json</span> file, and Save downloads it. To work in a project
+            folder, use Chrome, Edge or Arc with a page on https:// or localhost.
           </p>
         )}
 

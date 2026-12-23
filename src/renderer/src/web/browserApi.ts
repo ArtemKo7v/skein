@@ -1,3 +1,4 @@
+// Modified in the ArtemKo7v/skein fork; see FORK.md.
 import type {
   ConfirmOptions,
   DiscardChoice,
@@ -17,10 +18,11 @@ import { serializeProject } from '@shared/serialize'
  *
  * The editor only ever talks to `SkeinApi`. Projects stay local files:
  *
- *  - Chromium browsers (Chrome, Edge, Arc, Brave) use the File System Access API,
+ *  - Chrome, Edge and Arc use the File System Access API,
  *    so Open/Save read and write the real files on disk,
  *    and project folders (one file per flow) work too.
- *  - Other browsers (Firefox, Safari) fall back to a file picker for Open and a
+ *  - Other browsers (Firefox, Safari, and Brave, which is Chromium but ships
+ *    without that API's pickers), and any page on plain http, fall back to a file picker for Open and a
  *    download for Save, so they use single-file projects.
  *
  * Nothing is ever sent to a server. Paths are opaque keys (`<id>/<file name>`)

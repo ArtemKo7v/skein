@@ -1,3 +1,4 @@
+<!-- Modified in the ArtemKo7v/skein fork; see FORK.md. -->
 # Skein in the browser
 
 Skein is a web app. The hosted copy is at [skein.charl.space](https://skein.charl.space)
@@ -8,7 +9,7 @@ uploaded anywhere.
 
 ## What each browser can do
 
-| | Chrome, Edge, Brave, Arc | Firefox, Safari |
+| | Chrome, Edge, Arc | Brave, Firefox, Safari |
 |---|---|---|
 | Projects | Folders (one file per flow), or single `.skein.json` files | Single `.skein.json` files |
 | Open | The browser's folder or file picker; reads the real files | File picker (uploads a copy into the tab) |
@@ -18,8 +19,16 @@ uploaded anywhere.
 | Images | Kept as files in the project's `media/` folder, as they were added | Kept inside the `.skein.json`, scaled down to 1024 px and saved as WebP |
 | Export with **Include media** | Writes the export and a `media/` folder into a folder you pick | Downloads a `.zip` holding both |
 
-Chromium browsers use the [File System Access API](https://developer.mozilla.org/docs/Web/API/File_System_API).
+Chrome, Edge and Arc have the [File System Access API](https://developer.mozilla.org/docs/Web/API/File_System_API).
 Firefox and Safari don't offer it, so Skein falls back to uploads and downloads there.
+
+**Brave** is built on Chromium but leaves the file and folder pickers out: `showDirectoryPicker`,
+`showOpenFilePicker` and `showSaveFilePicker` were all missing in a standard installation
+(checked in December 2026). It is said to have a setting for them in `brave://flags`; that
+hasn't been tried with Skein.
+
+The API also needs a secure page: `https://`, or `localhost`. On plain `http://` no browser
+offers it.
 
 ## On a phone
 

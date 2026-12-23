@@ -1,3 +1,4 @@
+<!-- Modified in the ArtemKo7v/skein fork; see FORK.md. -->
 # Skein user guide
 
 The full reference for working in Skein. New here? Start with the
@@ -465,13 +466,13 @@ Atlantic Frequency.skein/
 People editing different flows never touch the same file, so merges stay simple, and a
 translator's work lands in its own file.
 
-In Chrome, Edge, Brave and Arc, **Open** (Ctrl+O) picks a project folder and **Save As**
+In Chrome, Edge and Arc, **Open** (Ctrl+O) picks a project folder and **Save As**
 (Ctrl+Shift+S) makes a new one. To open an older single `.skein.json` file, use **Open a
 file…** on the Welcome screen (or Ctrl+Shift+O); the first time you save it, Skein
 offers to convert it to a folder (the old file is left where it was). The browser asks
 once per visit before Skein may save into a folder.
 
-Firefox and Safari can't write folders, so there a project is a single `.skein.json`
+Brave, Firefox and Safari can't write folders, so there a project is a single `.skein.json`
 file: Open uploads it into the tab and Save downloads it.
 
 ## Export for game engines
