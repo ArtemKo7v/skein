@@ -1,13 +1,17 @@
+// Modified in the ArtemKo7v/skein fork; see FORK.md.
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
+import { copyText } from '../../lib/copyText'
 import { cx } from '../../lib/cx'
+import { toast } from '../../lib/toast'
 
 /** A label and a value that can't be edited here, optionally with a copy button. */
 export function ReadOnly({ label, value, mono, copyable }: { label: string; value: string; mono?: boolean; copyable?: boolean }) {
   const [copied, setCopied] = useState(false)
   const copy = () => {
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value).then((ok) => {
+      if (!ok) return toast.warn("Couldn't copy that", value)
       setCopied(true)
       setTimeout(() => setCopied(false), 1200)
     })
