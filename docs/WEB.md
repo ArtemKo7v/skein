@@ -28,7 +28,8 @@ Firefox and Safari don't offer it, so Skein falls back to uploads and downloads 
 hasn't been tried with Skein.
 
 The API also needs a secure page: `https://`, or `localhost`. On plain `http://` no browser
-offers it.
+offers it. To edit a project from another device, see
+[From your other devices](#from-your-other-devices).
 
 ## On a phone
 
@@ -86,6 +87,35 @@ npm run dev        # http://localhost:5173 (front page) and /app/ (the editor), 
 npm run build      # the static site, in dist/
 npm run preview    # serve the build locally
 ```
+
+### From your other devices
+
+`npm run serve` opens one project folder of this computer in a browser on another device,
+over a private network such as a WireGuard VPN. The browser there needs no access to
+files, so any modern one will do, on plain `http://` too.
+
+```bash
+npm run build
+npm run serve -- ~/Stories/Story.skein --export ~/Game/story.game.json --host 10.0.0.1 --port 8190
+```
+
+| Option | Means | Without it |
+| --- | --- | --- |
+| *(first argument)* | The project folder to open. **Open project** opens it and **Save** writes to it. | Required |
+| `--export` | The one file **Export for game engine** writes | Export says it has nowhere to write |
+| `--host` | The one address to listen on: this computer's address in that network | `127.0.0.1`, this computer only |
+| `--port` | The port | `8190` |
+| `--dist` | Another build of the editor | `dist/` |
+
+**There is no password and no encryption of its own:** anyone who can reach the address can
+edit the project. Use an address only your own devices can reach, never a public one.
+
+The server touches nothing but that project's files (`project.json`, `flows/`,
+`translations/`, `media/`) and the export file. It refuses to listen on every address at
+once, and turns away requests made by other sites' pages (it checks `Host` and `Origin`).
+Save As, other projects and exporting with **Include media** don't work through it.
+Two devices can have the project open, but the last to save wins: the editor says when the
+files changed underneath it.
 
 The site has two pages. The **front page** at `/` (`web/index.html`, with its CSS and
 fonts in `web/landing/`) says what Skein is, in plain HTML and CSS with none of the

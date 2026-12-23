@@ -1,3 +1,4 @@
+// Modified in the ArtemKo7v/skein fork; see FORK.md.
 import { resolve } from 'path'
 import { defineConfig } from 'vitest/config'
 
@@ -9,7 +10,7 @@ export default defineConfig({
     }
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     environment: 'node'
   }
 })
